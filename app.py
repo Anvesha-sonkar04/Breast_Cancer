@@ -12,6 +12,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from flask import Flask, jsonify, render_template, request
+from scipy.special import softmax
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "model" / "breast_cancer_model.joblib"
@@ -29,6 +30,7 @@ ARTIFACT = joblib.load(MODEL_PATH)
 SCALER = ARTIFACT.get("scaler")
 MODEL = ARTIFACT["model"]
 INCLUDES_SCALER = bool(ARTIFACT.get("includes_scaler", False))
+TEMPERATURE = float(ARTIFACT.get("temperature", 1.0))
 FEATURE_NAMES: list[str] = ARTIFACT["feature_names"]
 META: dict = json.loads(META_PATH.read_text(encoding="utf-8"))
 FEATURE_META: list[dict] = META["features"]
@@ -116,10 +118,18 @@ def compute_top_signals(values: list[float], limit: int = 8) -> list[dict]:
     return top
 
 
+def compute_proba(X_raw: np.ndarray) -> np.ndarray:
+    X_in = X_raw if INCLUDES_SCALER else SCALER.transform(X_raw)
+    raw_probs = MODEL.predict_proba(X_in)
+    if TEMPERATURE == 1.0:
+        return raw_probs
+    logits = np.log(np.clip(raw_probs, 1e-12, 1.0 - 1e-12))
+    return softmax(logits / TEMPERATURE, axis=1)
+
+
 def predict_single(values: list[float]) -> dict:
     arr = np.asarray(values, dtype=float).reshape(1, -1)
-    X_in = arr if INCLUDES_SCALER else SCALER.transform(arr)
-    probs = MODEL.predict_proba(X_in)[0]
+    probs = compute_proba(arr)[0]
     p_mal = float(probs[0])
     p_ben = float(probs[1])
     pred_label = int(np.argmax(probs))
@@ -236,8 +246,7 @@ def predict_batch():
     if not np.isfinite(X_vals).all():
         return jsonify({"error": "CSV contains missing (NaN) or infinite values."}), 400
 
-    X_in = X_vals if INCLUDES_SCALER else SCALER.transform(X_vals)
-    probs = MODEL.predict_proba(X_in)
+    probs = compute_proba(X_vals)
     preds = np.argmax(probs, axis=1)
 
     malignant_count = int((preds == 0).sum())

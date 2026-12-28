@@ -1,12 +1,13 @@
-"""Train a calibrated 30 -> 20 (ReLU) -> 2 Adam neural network on breast-cancer.csv.
+"""Train a temperature-scaled 30 -> 20 (ReLU) -> 2 Adam neural network.
 
 Mirrors the architecture and train/test split from BreastCancerDLipynb.ipynb:
   - Target mapping: M (Malignant) -> 0, B (Benign) -> 1
   - Split: 80% train / 20% test, random_state=2
-  - Preprocessing: StandardScaler inside pipeline (fit per fold during calibration)
+  - Preprocessing: StandardScaler fitted on X_train
   - Architecture: Input(30) -> Dense(20, ReLU) -> Output(2) with Adam optimizer
-  - Calibration: Strong L2 regularization (alpha=2.0) + 5-fold Platt (sigmoid)
-    calibration via CalibratedClassifierCV to prevent overconfident 100% outputs.
+  - Calibration: Single-parameter Temperature Scaling (softmax(logits / T))
+    learned via 5-fold out-of-fold cross-entropy minimization using SciPy
+    (exact equivalent of the PyTorch LBFGS snippet, without requiring PyTorch).
 """
 
 from __future__ import annotations
@@ -17,7 +18,8 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.calibration import CalibratedClassifierCV
+from scipy.optimize import minimize_scalar
+from scipy.special import softmax
 from sklearn.metrics import (
     accuracy_score,
     brier_score_loss,
@@ -28,9 +30,8 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.neural_network import MLPClassifier
-from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -57,6 +58,19 @@ FEATURE_DESCRIPTIONS = {
     "symmetry": "Symmetry of the cell nucleus",
     "fractal dimension": "Coastline approximation − 1",
 }
+
+
+def compute_logits(model: MLPClassifier, X_scaled: np.ndarray) -> np.ndarray:
+    """Recover log-probability logits (unique up to an additive constant)."""
+    probs = np.clip(model.predict_proba(X_scaled), 1e-12, 1.0 - 1e-12)
+    return np.log(probs)
+
+
+def predict_calibrated_proba(
+    model: MLPClassifier, X_scaled: np.ndarray, temperature: float
+) -> np.ndarray:
+    logits = compute_logits(model, X_scaled)
+    return softmax(logits / temperature, axis=1)
 
 
 def format_feature_meta(df: pd.DataFrame, feature_names: list[str], y: pd.Series) -> list[dict]:
@@ -142,11 +156,17 @@ def main() -> None:
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=2
     )
+    X_tr_vals = X_train.values
+    y_tr_vals = y_train.values
+    X_te_vals = X_test.values
+    y_te_vals = y_test.values
 
-    # Calibrated pipeline: StandardScaler + L2-regularized MLP + 5-fold Platt scaling
-    base_pipeline = make_pipeline(
-        StandardScaler(),
-        MLPClassifier(
+    # 1. Learn temperature T on 5-fold out-of-fold validation logits
+    oof_logits = np.zeros((len(X_tr_vals), 2), dtype=float)
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=2)
+    for fit_idx, val_idx in skf.split(X_tr_vals, y_tr_vals):
+        fold_scaler = StandardScaler().fit(X_tr_vals[fit_idx])
+        fold_mlp = MLPClassifier(
             hidden_layer_sizes=(20,),
             activation="relu",
             solver="adam",
@@ -154,15 +174,25 @@ def main() -> None:
             learning_rate_init=0.005,
             max_iter=300,
             random_state=3,
-        ),
-    )
-    model = CalibratedClassifierCV(base_pipeline, method="sigmoid", cv=5)
-    model.fit(X_train.values, y_train.values)
+        )
+        fold_mlp.fit(fold_scaler.transform(X_tr_vals[fit_idx]), y_tr_vals[fit_idx])
+        oof_logits[val_idx] = compute_logits(
+            fold_mlp, fold_scaler.transform(X_tr_vals[val_idx])
+        )
 
-    # Reference single MLP fit on full training split solely for plotting the loss curve
-    ref_scaler = StandardScaler()
-    X_train_std = ref_scaler.fit_transform(X_train.values)
-    ref_mlp = MLPClassifier(
+    opt = minimize_scalar(
+        lambda log_t: log_loss(y_tr_vals, softmax(oof_logits / np.exp(log_t), axis=1)),
+        bounds=(-2.0, 4.0),
+        method="bounded",
+    )
+    temperature = float(np.exp(opt.x))
+
+    # 2. Fit final scaler + neural network on full training split
+    scaler = StandardScaler()
+    X_train_std = scaler.fit_transform(X_tr_vals)
+    X_test_std = scaler.transform(X_te_vals)
+
+    model = MLPClassifier(
         hidden_layer_sizes=(20,),
         activation="relu",
         solver="adam",
@@ -171,33 +201,41 @@ def main() -> None:
         max_iter=300,
         random_state=3,
     )
-    ref_mlp.fit(X_train_std, y_train.values)
+    model.fit(X_train_std, y_tr_vals)
 
-    y_pred = model.predict(X_test.values)
-    y_prob = model.predict_proba(X_test.values)
+    # Raw vs temperature-scaled evaluation
+    raw_test_prob = model.predict_proba(X_test_std)
+    raw_test_loss = float(log_loss(y_te_vals, raw_test_prob))
+
+    y_prob = predict_calibrated_proba(model, X_test_std, temperature)
+    y_pred = np.argmax(y_prob, axis=1)
     prob_malignant = y_prob[:, 0]
     prob_benign = y_prob[:, 1]
     max_probs = y_prob.max(axis=1)
 
-    train_acc = float(accuracy_score(y_train.values, model.predict(X_train.values)))
-    test_acc = float(accuracy_score(y_test.values, y_pred))
-    test_loss = float(log_loss(y_test.values, y_prob))
-    brier = float(brier_score_loss(y_test.values, prob_benign))
-    prec_malignant = float(precision_score(y_test.values, y_pred, pos_label=0))
-    rec_malignant = float(recall_score(y_test.values, y_pred, pos_label=0))
-    f1_malignant = float(f1_score(y_test.values, y_pred, pos_label=0))
-    f1_macro = float(f1_score(y_test.values, y_pred, average="macro"))
-    roc_auc = float(roc_auc_score(y_test.values, prob_benign))
-    cm = confusion_matrix(y_test.values, y_pred, labels=[0, 1]).tolist()
+    train_prob = predict_calibrated_proba(model, X_train_std, temperature)
+    train_acc = float(accuracy_score(y_tr_vals, np.argmax(train_prob, axis=1)))
+    test_acc = float(accuracy_score(y_te_vals, y_pred))
+    test_loss = float(log_loss(y_te_vals, y_prob))
+    brier = float(brier_score_loss(y_te_vals, prob_benign))
+    prec_malignant = float(precision_score(y_te_vals, y_pred, pos_label=0))
+    rec_malignant = float(recall_score(y_te_vals, y_pred, pos_label=0))
+    f1_malignant = float(f1_score(y_te_vals, y_pred, pos_label=0))
+    f1_macro = float(f1_score(y_te_vals, y_pred, average="macro"))
+    roc_auc = float(roc_auc_score(y_te_vals, prob_benign))
+    cm = confusion_matrix(y_te_vals, y_pred, labels=[0, 1]).tolist()
 
-    # Pick real test samples for 1-click UI testing
+    # Pick representative test samples for 1-click UI testing
     test_indices = list(X_test.index)
-    mal_positions = [i for i, lbl in enumerate(y_test.values) if lbl == 0]
-    ben_positions = [i for i, lbl in enumerate(y_test.values) if lbl == 1]
+    mal_positions = [i for i, lbl in enumerate(y_te_vals) if lbl == 0]
+    ben_positions = [i for i, lbl in enumerate(y_te_vals) if lbl == 1]
 
-    mal_best = max(mal_positions, key=lambda i: prob_malignant[i])
-    ben_best = max(ben_positions, key=lambda i: prob_benign[i])
-    borderline = min(range(len(y_test)), key=lambda i: abs(prob_benign[i] - 0.5))
+    # Pick clear (high, non-extreme) malignant/benign + closest borderline case
+    mal_sorted = sorted(mal_positions, key=lambda i: prob_malignant[i])
+    ben_sorted = sorted(ben_positions, key=lambda i: prob_benign[i])
+    mal_pick = mal_sorted[int(len(mal_sorted) * 0.5)]
+    ben_pick = ben_sorted[int(len(ben_sorted) * 0.5)]
+    borderline = min(range(len(y_te_vals)), key=lambda i: abs(prob_benign[i] - 0.5))
 
     def build_sample(pos: int, key: str, title: str, subtitle: str) -> dict:
         row_idx = test_indices[pos]
@@ -217,16 +255,16 @@ def main() -> None:
 
     samples = [
         build_sample(
-            mal_best,
+            mal_pick,
             "malignant",
             "Malignant Sample",
-            "Held-out test case with strongly elevated radius & concavity",
+            "Typical held-out malignant test case",
         ),
         build_sample(
-            ben_best,
+            ben_pick,
             "benign",
             "Benign Sample",
-            "Held-out test case with smaller, smooth cell nuclei",
+            "Typical held-out benign test case",
         ),
         build_sample(
             borderline,
@@ -238,14 +276,16 @@ def main() -> None:
 
     loss_curve = [
         {"epoch": idx + 1, "loss": round(float(val), 5)}
-        for idx, val in enumerate(ref_mlp.loss_curve_)
+        for idx, val in enumerate(model.loss_curve_)
     ]
 
     features_meta = format_feature_meta(df, feature_names, y)
 
     artifact = {
+        "scaler": scaler,
         "model": model,
-        "includes_scaler": True,
+        "includes_scaler": False,
+        "temperature": round(temperature, 6),
         "feature_names": feature_names,
         "label_map": {0: "Malignant", 1: "Benign"},
     }
@@ -265,19 +305,21 @@ def main() -> None:
             },
         },
         "architecture": {
-            "layers": "Input(30) → Dense(20, ReLU) → Output(2, Calibrated)",
-            "optimizer": "Adam (L2 alpha=2.0) + 5-fold Platt sigmoid calibration",
-            "scaler": "StandardScaler (fit inside each CV fold)",
+            "layers": "Input(30) → Dense(20, ReLU) → Output(2, Softmax / T)",
+            "optimizer": f"Adam (L2 alpha=2.0) + Temperature Scaling (T={temperature:.3f})",
+            "scaler": "StandardScaler (fit on training split)",
             "split": "80% train / 20% test (random_state=2)",
-            "epochs_run": int(ref_mlp.n_iter_),
-            "runtime": "scikit-learn MLPClassifier + CalibratedClassifierCV",
+            "epochs_run": int(model.n_iter_),
+            "runtime": "scikit-learn MLPClassifier + 5-fold OOF logit scaling",
             "colab_keras_test_accuracy": 0.9561,
         },
         "metrics": {
             "train_accuracy": round(train_acc, 4),
             "test_accuracy": round(test_acc, 4),
+            "raw_test_loss": round(raw_test_loss, 4),
             "test_loss": round(test_loss, 4),
             "brier_score": round(brier, 4),
+            "temperature": round(temperature, 4),
             "precision_malignant": round(prec_malignant, 4),
             "recall_malignant": round(rec_malignant, 4),
             "f1_malignant": round(f1_malignant, 4),
@@ -293,19 +335,20 @@ def main() -> None:
     }
     META_PATH.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 
-    print(f"Saved calibrated model to {MODEL_PATH}")
-    print(f"Saved metadata to {META_PATH}")
-    print(f"Dataset shape: {df.shape} | Train: {len(X_train)} | Test: {len(X_test)}")
-    print(f"Reference epochs: {ref_mlp.n_iter_}")
-    print(f"Train accuracy: {train_acc:.4f}")
-    print(f"Test accuracy:  {test_acc:.4f}")
-    print(f"Test log loss:  {test_loss:.4f}")
-    print(f"Brier score:    {brier:.4f}")
-    print(f"ROC-AUC:        {roc_auc:.4f}")
-    print(f"Malignant P/R/F1: {prec_malignant:.4f} / {rec_malignant:.4f} / {f1_malignant:.4f}")
-    print(f"Test confidence median/max: {np.median(max_probs):.4f} / {max_probs.max():.4f}")
-    print(f"Test >99.9% count: {(max_probs > 0.999).sum()}/{len(y_test)}")
+    print(f"Saved temperature-scaled model (T={temperature:.4f}) to {MODEL_PATH}")
+    print(f"Epochs run: {model.n_iter_}")
+    print(f"Train accuracy: {train_acc:.4f} | Test accuracy: {test_acc:.4f}")
+    print(f"Raw test loss:  {raw_test_loss:.4f} -> Calibrated test loss: {test_loss:.4f}")
+    print(f"Brier score:    {brier:.4f} | ROC-AUC: {roc_auc:.4f}")
     print(f"Confusion matrix [rows=true M/B, cols=pred M/B]: {cm}")
+    print(f"Lowest 10 test confidences: {np.round(np.sort(max_probs)[:10], 4)}")
+    print(
+        "Buckets [50-90, 90-99, 99-99.9, 99.9+]:",
+        int((max_probs < 0.9).sum()),
+        int(((max_probs >= 0.9) & (max_probs < 0.99)).sum()),
+        int(((max_probs >= 0.99) & (max_probs < 0.999)).sum()),
+        int((max_probs >= 0.999).sum()),
+    )
 
 
 if __name__ == "__main__":

@@ -115,7 +115,10 @@
   }
 
   function pct(p) {
-    return `${(p * 100).toFixed(1)}%`;
+    const val = p * 100;
+    if (val > 0 && val < 0.1) return `${val.toFixed(2)}%`;
+    if (val > 99.9 && val < 100) return `${val.toFixed(2)}%`;
+    return `${val.toFixed(1)}%`;
   }
 
   function escapeHtml(str) {
