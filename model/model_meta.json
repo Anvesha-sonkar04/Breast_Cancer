@@ -1,0 +1,1489 @@
+{
+  "dataset": {
+    "name": "Breast Cancer Wisconsin (Diagnostic)",
+    "file": "breast-cancer.csv",
+    "total_rows": 569,
+    "train_rows": 455,
+    "test_rows": 114,
+    "num_features": 30,
+    "class_counts": {
+      "malignant": 212,
+      "benign": 357
+    }
+  },
+  "architecture": {
+    "layers": "Input(30) \u2192 Dense(20, ReLU) \u2192 Output(2, Softmax)",
+    "optimizer": "Adam",
+    "scaler": "StandardScaler (fit on training split)",
+    "split": "80% train / 20% test (random_state=2)",
+    "epochs_run": 201,
+    "runtime": "scikit-learn MLPClassifier (mirrors Colab Keras architecture)",
+    "colab_keras_test_accuracy": 0.9561
+  },
+  "metrics": {
+    "train_accuracy": 1.0,
+    "test_accuracy": 0.9561,
+    "test_loss": 0.1165,
+    "precision_malignant": 0.9167,
+    "recall_malignant": 0.9778,
+    "f1_malignant": 0.9462,
+    "f1_macro": 0.9546,
+    "roc_auc": 0.9945,
+    "confusion_matrix": [
+      [
+        44,
+        1
+      ],
+      [
+        4,
+        65
+      ]
+    ]
+  },
+  "loss_curve": [
+    {
+      "epoch": 1,
+      "loss": 0.50613
+    },
+    {
+      "epoch": 2,
+      "loss": 0.35516
+    },
+    {
+      "epoch": 3,
+      "loss": 0.265
+    },
+    {
+      "epoch": 4,
+      "loss": 0.21041
+    },
+    {
+      "epoch": 5,
+      "loss": 0.17303
+    },
+    {
+      "epoch": 6,
+      "loss": 0.14692
+    },
+    {
+      "epoch": 7,
+      "loss": 0.12742
+    },
+    {
+      "epoch": 8,
+      "loss": 0.11405
+    },
+    {
+      "epoch": 9,
+      "loss": 0.10319
+    },
+    {
+      "epoch": 10,
+      "loss": 0.09537
+    },
+    {
+      "epoch": 11,
+      "loss": 0.08887
+    },
+    {
+      "epoch": 12,
+      "loss": 0.08368
+    },
+    {
+      "epoch": 13,
+      "loss": 0.07909
+    },
+    {
+      "epoch": 14,
+      "loss": 0.07558
+    },
+    {
+      "epoch": 15,
+      "loss": 0.07217
+    },
+    {
+      "epoch": 16,
+      "loss": 0.06907
+    },
+    {
+      "epoch": 17,
+      "loss": 0.06667
+    },
+    {
+      "epoch": 18,
+      "loss": 0.06431
+    },
+    {
+      "epoch": 19,
+      "loss": 0.06241
+    },
+    {
+      "epoch": 20,
+      "loss": 0.06058
+    },
+    {
+      "epoch": 21,
+      "loss": 0.059
+    },
+    {
+      "epoch": 22,
+      "loss": 0.05748
+    },
+    {
+      "epoch": 23,
+      "loss": 0.05594
+    },
+    {
+      "epoch": 24,
+      "loss": 0.05458
+    },
+    {
+      "epoch": 25,
+      "loss": 0.05323
+    },
+    {
+      "epoch": 26,
+      "loss": 0.05205
+    },
+    {
+      "epoch": 27,
+      "loss": 0.05087
+    },
+    {
+      "epoch": 28,
+      "loss": 0.04969
+    },
+    {
+      "epoch": 29,
+      "loss": 0.04865
+    },
+    {
+      "epoch": 30,
+      "loss": 0.04818
+    },
+    {
+      "epoch": 31,
+      "loss": 0.04742
+    },
+    {
+      "epoch": 32,
+      "loss": 0.04676
+    },
+    {
+      "epoch": 33,
+      "loss": 0.04596
+    },
+    {
+      "epoch": 34,
+      "loss": 0.04462
+    },
+    {
+      "epoch": 35,
+      "loss": 0.04359
+    },
+    {
+      "epoch": 36,
+      "loss": 0.0428
+    },
+    {
+      "epoch": 37,
+      "loss": 0.04183
+    },
+    {
+      "epoch": 38,
+      "loss": 0.04129
+    },
+    {
+      "epoch": 39,
+      "loss": 0.04059
+    },
+    {
+      "epoch": 40,
+      "loss": 0.03981
+    },
+    {
+      "epoch": 41,
+      "loss": 0.03923
+    },
+    {
+      "epoch": 42,
+      "loss": 0.03851
+    },
+    {
+      "epoch": 43,
+      "loss": 0.03797
+    },
+    {
+      "epoch": 44,
+      "loss": 0.03726
+    },
+    {
+      "epoch": 45,
+      "loss": 0.03654
+    },
+    {
+      "epoch": 46,
+      "loss": 0.03602
+    },
+    {
+      "epoch": 47,
+      "loss": 0.03544
+    },
+    {
+      "epoch": 48,
+      "loss": 0.03513
+    },
+    {
+      "epoch": 49,
+      "loss": 0.03463
+    },
+    {
+      "epoch": 50,
+      "loss": 0.03397
+    },
+    {
+      "epoch": 51,
+      "loss": 0.03323
+    },
+    {
+      "epoch": 52,
+      "loss": 0.03281
+    },
+    {
+      "epoch": 53,
+      "loss": 0.03235
+    },
+    {
+      "epoch": 54,
+      "loss": 0.03203
+    },
+    {
+      "epoch": 55,
+      "loss": 0.03148
+    },
+    {
+      "epoch": 56,
+      "loss": 0.03082
+    },
+    {
+      "epoch": 57,
+      "loss": 0.0304
+    },
+    {
+      "epoch": 58,
+      "loss": 0.02999
+    },
+    {
+      "epoch": 59,
+      "loss": 0.02962
+    },
+    {
+      "epoch": 60,
+      "loss": 0.02928
+    },
+    {
+      "epoch": 61,
+      "loss": 0.02894
+    },
+    {
+      "epoch": 62,
+      "loss": 0.0286
+    },
+    {
+      "epoch": 63,
+      "loss": 0.02824
+    },
+    {
+      "epoch": 64,
+      "loss": 0.02778
+    },
+    {
+      "epoch": 65,
+      "loss": 0.0273
+    },
+    {
+      "epoch": 66,
+      "loss": 0.02702
+    },
+    {
+      "epoch": 67,
+      "loss": 0.02658
+    },
+    {
+      "epoch": 68,
+      "loss": 0.0262
+    },
+    {
+      "epoch": 69,
+      "loss": 0.02584
+    },
+    {
+      "epoch": 70,
+      "loss": 0.02554
+    },
+    {
+      "epoch": 71,
+      "loss": 0.02527
+    },
+    {
+      "epoch": 72,
+      "loss": 0.02488
+    },
+    {
+      "epoch": 73,
+      "loss": 0.02462
+    },
+    {
+      "epoch": 74,
+      "loss": 0.02439
+    },
+    {
+      "epoch": 75,
+      "loss": 0.02404
+    },
+    {
+      "epoch": 76,
+      "loss": 0.02372
+    },
+    {
+      "epoch": 77,
+      "loss": 0.02343
+    },
+    {
+      "epoch": 78,
+      "loss": 0.02319
+    },
+    {
+      "epoch": 79,
+      "loss": 0.02276
+    },
+    {
+      "epoch": 80,
+      "loss": 0.02237
+    },
+    {
+      "epoch": 81,
+      "loss": 0.02214
+    },
+    {
+      "epoch": 82,
+      "loss": 0.02185
+    },
+    {
+      "epoch": 83,
+      "loss": 0.02161
+    },
+    {
+      "epoch": 84,
+      "loss": 0.02143
+    },
+    {
+      "epoch": 85,
+      "loss": 0.0211
+    },
+    {
+      "epoch": 86,
+      "loss": 0.02078
+    },
+    {
+      "epoch": 87,
+      "loss": 0.02046
+    },
+    {
+      "epoch": 88,
+      "loss": 0.0202
+    },
+    {
+      "epoch": 89,
+      "loss": 0.02011
+    },
+    {
+      "epoch": 90,
+      "loss": 0.01991
+    },
+    {
+      "epoch": 91,
+      "loss": 0.01962
+    },
+    {
+      "epoch": 92,
+      "loss": 0.01943
+    },
+    {
+      "epoch": 93,
+      "loss": 0.01918
+    },
+    {
+      "epoch": 94,
+      "loss": 0.01904
+    },
+    {
+      "epoch": 95,
+      "loss": 0.01882
+    },
+    {
+      "epoch": 96,
+      "loss": 0.01857
+    },
+    {
+      "epoch": 97,
+      "loss": 0.01831
+    },
+    {
+      "epoch": 98,
+      "loss": 0.01807
+    },
+    {
+      "epoch": 99,
+      "loss": 0.01775
+    },
+    {
+      "epoch": 100,
+      "loss": 0.01766
+    },
+    {
+      "epoch": 101,
+      "loss": 0.01749
+    },
+    {
+      "epoch": 102,
+      "loss": 0.0172
+    },
+    {
+      "epoch": 103,
+      "loss": 0.01705
+    },
+    {
+      "epoch": 104,
+      "loss": 0.01687
+    },
+    {
+      "epoch": 105,
+      "loss": 0.01666
+    },
+    {
+      "epoch": 106,
+      "loss": 0.01644
+    },
+    {
+      "epoch": 107,
+      "loss": 0.01619
+    },
+    {
+      "epoch": 108,
+      "loss": 0.01605
+    },
+    {
+      "epoch": 109,
+      "loss": 0.01586
+    },
+    {
+      "epoch": 110,
+      "loss": 0.01565
+    },
+    {
+      "epoch": 111,
+      "loss": 0.01563
+    },
+    {
+      "epoch": 112,
+      "loss": 0.0153
+    },
+    {
+      "epoch": 113,
+      "loss": 0.01515
+    },
+    {
+      "epoch": 114,
+      "loss": 0.01502
+    },
+    {
+      "epoch": 115,
+      "loss": 0.015
+    },
+    {
+      "epoch": 116,
+      "loss": 0.01494
+    },
+    {
+      "epoch": 117,
+      "loss": 0.0148
+    },
+    {
+      "epoch": 118,
+      "loss": 0.0146
+    },
+    {
+      "epoch": 119,
+      "loss": 0.01433
+    },
+    {
+      "epoch": 120,
+      "loss": 0.01412
+    },
+    {
+      "epoch": 121,
+      "loss": 0.01402
+    },
+    {
+      "epoch": 122,
+      "loss": 0.01381
+    },
+    {
+      "epoch": 123,
+      "loss": 0.01365
+    },
+    {
+      "epoch": 124,
+      "loss": 0.0136
+    },
+    {
+      "epoch": 125,
+      "loss": 0.01337
+    },
+    {
+      "epoch": 126,
+      "loss": 0.01323
+    },
+    {
+      "epoch": 127,
+      "loss": 0.01321
+    },
+    {
+      "epoch": 128,
+      "loss": 0.01299
+    },
+    {
+      "epoch": 129,
+      "loss": 0.01278
+    },
+    {
+      "epoch": 130,
+      "loss": 0.01271
+    },
+    {
+      "epoch": 131,
+      "loss": 0.01256
+    },
+    {
+      "epoch": 132,
+      "loss": 0.01251
+    },
+    {
+      "epoch": 133,
+      "loss": 0.01236
+    },
+    {
+      "epoch": 134,
+      "loss": 0.01226
+    },
+    {
+      "epoch": 135,
+      "loss": 0.01216
+    },
+    {
+      "epoch": 136,
+      "loss": 0.01199
+    },
+    {
+      "epoch": 137,
+      "loss": 0.01191
+    },
+    {
+      "epoch": 138,
+      "loss": 0.01175
+    },
+    {
+      "epoch": 139,
+      "loss": 0.01168
+    },
+    {
+      "epoch": 140,
+      "loss": 0.01156
+    },
+    {
+      "epoch": 141,
+      "loss": 0.01149
+    },
+    {
+      "epoch": 142,
+      "loss": 0.01127
+    },
+    {
+      "epoch": 143,
+      "loss": 0.01122
+    },
+    {
+      "epoch": 144,
+      "loss": 0.01123
+    },
+    {
+      "epoch": 145,
+      "loss": 0.0112
+    },
+    {
+      "epoch": 146,
+      "loss": 0.01112
+    },
+    {
+      "epoch": 147,
+      "loss": 0.01102
+    },
+    {
+      "epoch": 148,
+      "loss": 0.01088
+    },
+    {
+      "epoch": 149,
+      "loss": 0.01073
+    },
+    {
+      "epoch": 150,
+      "loss": 0.01069
+    },
+    {
+      "epoch": 151,
+      "loss": 0.0106
+    },
+    {
+      "epoch": 152,
+      "loss": 0.01048
+    },
+    {
+      "epoch": 153,
+      "loss": 0.01044
+    },
+    {
+      "epoch": 154,
+      "loss": 0.01022
+    },
+    {
+      "epoch": 155,
+      "loss": 0.01021
+    },
+    {
+      "epoch": 156,
+      "loss": 0.01017
+    },
+    {
+      "epoch": 157,
+      "loss": 0.01014
+    },
+    {
+      "epoch": 158,
+      "loss": 0.01018
+    },
+    {
+      "epoch": 159,
+      "loss": 0.01007
+    },
+    {
+      "epoch": 160,
+      "loss": 0.00987
+    },
+    {
+      "epoch": 161,
+      "loss": 0.00987
+    },
+    {
+      "epoch": 162,
+      "loss": 0.00975
+    },
+    {
+      "epoch": 163,
+      "loss": 0.00959
+    },
+    {
+      "epoch": 164,
+      "loss": 0.00954
+    },
+    {
+      "epoch": 165,
+      "loss": 0.00977
+    },
+    {
+      "epoch": 166,
+      "loss": 0.00974
+    },
+    {
+      "epoch": 167,
+      "loss": 0.00944
+    },
+    {
+      "epoch": 168,
+      "loss": 0.00917
+    },
+    {
+      "epoch": 169,
+      "loss": 0.00912
+    },
+    {
+      "epoch": 170,
+      "loss": 0.0092
+    },
+    {
+      "epoch": 171,
+      "loss": 0.00907
+    },
+    {
+      "epoch": 172,
+      "loss": 0.00896
+    },
+    {
+      "epoch": 173,
+      "loss": 0.00891
+    },
+    {
+      "epoch": 174,
+      "loss": 0.00882
+    },
+    {
+      "epoch": 175,
+      "loss": 0.00875
+    },
+    {
+      "epoch": 176,
+      "loss": 0.0087
+    },
+    {
+      "epoch": 177,
+      "loss": 0.00866
+    },
+    {
+      "epoch": 178,
+      "loss": 0.00859
+    },
+    {
+      "epoch": 179,
+      "loss": 0.00846
+    },
+    {
+      "epoch": 180,
+      "loss": 0.00843
+    },
+    {
+      "epoch": 181,
+      "loss": 0.00838
+    },
+    {
+      "epoch": 182,
+      "loss": 0.00835
+    },
+    {
+      "epoch": 183,
+      "loss": 0.00827
+    },
+    {
+      "epoch": 184,
+      "loss": 0.00828
+    },
+    {
+      "epoch": 185,
+      "loss": 0.0082
+    },
+    {
+      "epoch": 186,
+      "loss": 0.00812
+    },
+    {
+      "epoch": 187,
+      "loss": 0.00807
+    },
+    {
+      "epoch": 188,
+      "loss": 0.00801
+    },
+    {
+      "epoch": 189,
+      "loss": 0.00799
+    },
+    {
+      "epoch": 190,
+      "loss": 0.00787
+    },
+    {
+      "epoch": 191,
+      "loss": 0.0079
+    },
+    {
+      "epoch": 192,
+      "loss": 0.00786
+    },
+    {
+      "epoch": 193,
+      "loss": 0.0078
+    },
+    {
+      "epoch": 194,
+      "loss": 0.00775
+    },
+    {
+      "epoch": 195,
+      "loss": 0.00768
+    },
+    {
+      "epoch": 196,
+      "loss": 0.00769
+    },
+    {
+      "epoch": 197,
+      "loss": 0.00759
+    },
+    {
+      "epoch": 198,
+      "loss": 0.00754
+    },
+    {
+      "epoch": 199,
+      "loss": 0.00753
+    },
+    {
+      "epoch": 200,
+      "loss": 0.00752
+    },
+    {
+      "epoch": 201,
+      "loss": 0.00745
+    }
+  ],
+  "features": [
+    {
+      "index": 0,
+      "name": "radius_mean",
+      "label": "Mean Radius",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "Distance from center to perimeter points",
+      "min": 6.981,
+      "max": 28.11,
+      "mean": 14.127292,
+      "median": 13.37,
+      "std": 3.520951,
+      "mean_malignant": 17.46283,
+      "mean_benign": 12.146524,
+      "step": 0.1,
+      "decimals": 3
+    },
+    {
+      "index": 1,
+      "name": "texture_mean",
+      "label": "Mean Texture",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "Standard deviation of gray-scale values",
+      "min": 9.71,
+      "max": 39.28,
+      "mean": 19.289649,
+      "median": 18.84,
+      "std": 4.297255,
+      "mean_malignant": 21.604906,
+      "mean_benign": 17.914762,
+      "step": 0.1,
+      "decimals": 3
+    },
+    {
+      "index": 2,
+      "name": "perimeter_mean",
+      "label": "Mean Perimeter",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "Perimeter length of the cell nucleus",
+      "min": 43.79,
+      "max": 188.5,
+      "mean": 91.969033,
+      "median": 86.24,
+      "std": 24.277619,
+      "mean_malignant": 115.365377,
+      "mean_benign": 78.075406,
+      "step": 1.0,
+      "decimals": 2
+    },
+    {
+      "index": 3,
+      "name": "area_mean",
+      "label": "Mean Area",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "Cross-sectional area of the cell nucleus",
+      "min": 143.5,
+      "max": 2501.0,
+      "mean": 654.889104,
+      "median": 551.1,
+      "std": 351.604754,
+      "mean_malignant": 978.376415,
+      "mean_benign": 462.790196,
+      "step": 1.0,
+      "decimals": 2
+    },
+    {
+      "index": 4,
+      "name": "smoothness_mean",
+      "label": "Mean Smoothness",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "Local variation in radius lengths",
+      "min": 0.05263,
+      "max": 0.1634,
+      "mean": 0.09636,
+      "median": 0.09587,
+      "std": 0.014052,
+      "mean_malignant": 0.102898,
+      "mean_benign": 0.092478,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 5,
+      "name": "compactness_mean",
+      "label": "Mean Compactness",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "Perimeter\u00b2 / Area \u2212 1.0",
+      "min": 0.01938,
+      "max": 0.3454,
+      "mean": 0.104341,
+      "median": 0.09263,
+      "std": 0.052766,
+      "mean_malignant": 0.145188,
+      "mean_benign": 0.080085,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 6,
+      "name": "concavity_mean",
+      "label": "Mean Concavity",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "Severity of concave contour portions",
+      "min": 0.0,
+      "max": 0.4268,
+      "mean": 0.088799,
+      "median": 0.06154,
+      "std": 0.07965,
+      "mean_malignant": 0.160775,
+      "mean_benign": 0.046058,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 7,
+      "name": "concave points_mean",
+      "label": "Mean Concave Points",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "Number of concave contour portions",
+      "min": 0.0,
+      "max": 0.2012,
+      "mean": 0.048919,
+      "median": 0.0335,
+      "std": 0.038769,
+      "mean_malignant": 0.08799,
+      "mean_benign": 0.025717,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 8,
+      "name": "symmetry_mean",
+      "label": "Mean Symmetry",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "Symmetry of the cell nucleus",
+      "min": 0.106,
+      "max": 0.304,
+      "mean": 0.181162,
+      "median": 0.1792,
+      "std": 0.02739,
+      "mean_malignant": 0.192909,
+      "mean_benign": 0.174186,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 9,
+      "name": "fractal_dimension_mean",
+      "label": "Mean Fractal Dimension",
+      "group": "mean",
+      "group_label": "Mean",
+      "description": "",
+      "min": 0.04996,
+      "max": 0.09744,
+      "mean": 0.062798,
+      "median": 0.06154,
+      "std": 0.007054,
+      "mean_malignant": 0.06268,
+      "mean_benign": 0.062867,
+      "step": 0.0001,
+      "decimals": 6
+    },
+    {
+      "index": 10,
+      "name": "radius_se",
+      "label": "Radius Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "Distance from center to perimeter points",
+      "min": 0.1115,
+      "max": 2.873,
+      "mean": 0.405172,
+      "median": 0.3242,
+      "std": 0.277069,
+      "mean_malignant": 0.609083,
+      "mean_benign": 0.284082,
+      "step": 0.01,
+      "decimals": 4
+    },
+    {
+      "index": 11,
+      "name": "texture_se",
+      "label": "Texture Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "Standard deviation of gray-scale values",
+      "min": 0.3602,
+      "max": 4.885,
+      "mean": 1.216853,
+      "median": 1.108,
+      "std": 0.551163,
+      "mean_malignant": 1.210915,
+      "mean_benign": 1.22038,
+      "step": 0.01,
+      "decimals": 4
+    },
+    {
+      "index": 12,
+      "name": "perimeter_se",
+      "label": "Perimeter Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "Perimeter length of the cell nucleus",
+      "min": 0.757,
+      "max": 21.98,
+      "mean": 2.866059,
+      "median": 2.287,
+      "std": 2.020077,
+      "mean_malignant": 4.323929,
+      "mean_benign": 2.000321,
+      "step": 0.1,
+      "decimals": 3
+    },
+    {
+      "index": 13,
+      "name": "area_se",
+      "label": "Area Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "Cross-sectional area of the cell nucleus",
+      "min": 6.802,
+      "max": 542.2,
+      "mean": 40.337079,
+      "median": 24.53,
+      "std": 45.451013,
+      "mean_malignant": 72.672406,
+      "mean_benign": 21.135148,
+      "step": 1.0,
+      "decimals": 2
+    },
+    {
+      "index": 14,
+      "name": "smoothness_se",
+      "label": "Smoothness Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "Local variation in radius lengths",
+      "min": 0.001713,
+      "max": 0.03113,
+      "mean": 0.007041,
+      "median": 0.00638,
+      "std": 0.003,
+      "mean_malignant": 0.00678,
+      "mean_benign": 0.007196,
+      "step": 0.0001,
+      "decimals": 6
+    },
+    {
+      "index": 15,
+      "name": "compactness_se",
+      "label": "Compactness Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "Perimeter\u00b2 / Area \u2212 1.0",
+      "min": 0.002252,
+      "max": 0.1354,
+      "mean": 0.025478,
+      "median": 0.02045,
+      "std": 0.017892,
+      "mean_malignant": 0.032281,
+      "mean_benign": 0.021438,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 16,
+      "name": "concavity_se",
+      "label": "Concavity Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "Severity of concave contour portions",
+      "min": 0.0,
+      "max": 0.396,
+      "mean": 0.031894,
+      "median": 0.02589,
+      "std": 0.03016,
+      "mean_malignant": 0.041824,
+      "mean_benign": 0.025997,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 17,
+      "name": "concave points_se",
+      "label": "Concave Points Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "Number of concave contour portions",
+      "min": 0.0,
+      "max": 0.05279,
+      "mean": 0.011796,
+      "median": 0.01093,
+      "std": 0.006165,
+      "mean_malignant": 0.01506,
+      "mean_benign": 0.009858,
+      "step": 0.0001,
+      "decimals": 6
+    },
+    {
+      "index": 18,
+      "name": "symmetry_se",
+      "label": "Symmetry Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "Symmetry of the cell nucleus",
+      "min": 0.007882,
+      "max": 0.07895,
+      "mean": 0.020542,
+      "median": 0.01873,
+      "std": 0.008259,
+      "mean_malignant": 0.020472,
+      "mean_benign": 0.020584,
+      "step": 0.0001,
+      "decimals": 6
+    },
+    {
+      "index": 19,
+      "name": "fractal_dimension_se",
+      "label": "Fractal Dimension Error",
+      "group": "se",
+      "group_label": "Standard Error",
+      "description": "",
+      "min": 0.000895,
+      "max": 0.02984,
+      "mean": 0.003795,
+      "median": 0.003187,
+      "std": 0.002644,
+      "mean_malignant": 0.004062,
+      "mean_benign": 0.003636,
+      "step": 0.0001,
+      "decimals": 6
+    },
+    {
+      "index": 20,
+      "name": "radius_worst",
+      "label": "Worst Radius",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "Distance from center to perimeter points",
+      "min": 7.93,
+      "max": 36.04,
+      "mean": 16.26919,
+      "median": 14.97,
+      "std": 4.828993,
+      "mean_malignant": 21.134811,
+      "mean_benign": 13.379801,
+      "step": 0.1,
+      "decimals": 3
+    },
+    {
+      "index": 21,
+      "name": "texture_worst",
+      "label": "Worst Texture",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "Standard deviation of gray-scale values",
+      "min": 12.02,
+      "max": 49.54,
+      "mean": 25.677223,
+      "median": 25.41,
+      "std": 6.140854,
+      "mean_malignant": 29.318208,
+      "mean_benign": 23.51507,
+      "step": 0.1,
+      "decimals": 3
+    },
+    {
+      "index": 22,
+      "name": "perimeter_worst",
+      "label": "Worst Perimeter",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "Perimeter length of the cell nucleus",
+      "min": 50.41,
+      "max": 251.2,
+      "mean": 107.261213,
+      "median": 97.66,
+      "std": 33.573002,
+      "mean_malignant": 141.37033,
+      "mean_benign": 87.005938,
+      "step": 1.0,
+      "decimals": 2
+    },
+    {
+      "index": 23,
+      "name": "area_worst",
+      "label": "Worst Area",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "Cross-sectional area of the cell nucleus",
+      "min": 185.2,
+      "max": 4254.0,
+      "mean": 880.583128,
+      "median": 686.5,
+      "std": 568.856459,
+      "mean_malignant": 1422.286321,
+      "mean_benign": 558.89944,
+      "step": 1.0,
+      "decimals": 2
+    },
+    {
+      "index": 24,
+      "name": "smoothness_worst",
+      "label": "Worst Smoothness",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "Local variation in radius lengths",
+      "min": 0.07117,
+      "max": 0.2226,
+      "mean": 0.132369,
+      "median": 0.1313,
+      "std": 0.022812,
+      "mean_malignant": 0.144845,
+      "mean_benign": 0.124959,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 25,
+      "name": "compactness_worst",
+      "label": "Worst Compactness",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "Perimeter\u00b2 / Area \u2212 1.0",
+      "min": 0.02729,
+      "max": 1.058,
+      "mean": 0.254265,
+      "median": 0.2119,
+      "std": 0.157198,
+      "mean_malignant": 0.374824,
+      "mean_benign": 0.182673,
+      "step": 0.01,
+      "decimals": 4
+    },
+    {
+      "index": 26,
+      "name": "concavity_worst",
+      "label": "Worst Concavity",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "Severity of concave contour portions",
+      "min": 0.0,
+      "max": 1.252,
+      "mean": 0.272188,
+      "median": 0.2267,
+      "std": 0.208441,
+      "mean_malignant": 0.450606,
+      "mean_benign": 0.166238,
+      "step": 0.01,
+      "decimals": 4
+    },
+    {
+      "index": 27,
+      "name": "concave points_worst",
+      "label": "Worst Concave Points",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "Number of concave contour portions",
+      "min": 0.0,
+      "max": 0.291,
+      "mean": 0.114606,
+      "median": 0.09993,
+      "std": 0.065675,
+      "mean_malignant": 0.182237,
+      "mean_benign": 0.074444,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 28,
+      "name": "symmetry_worst",
+      "label": "Worst Symmetry",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "Symmetry of the cell nucleus",
+      "min": 0.1565,
+      "max": 0.6638,
+      "mean": 0.290076,
+      "median": 0.2822,
+      "std": 0.061813,
+      "mean_malignant": 0.323468,
+      "mean_benign": 0.270246,
+      "step": 0.001,
+      "decimals": 5
+    },
+    {
+      "index": 29,
+      "name": "fractal_dimension_worst",
+      "label": "Worst Fractal Dimension",
+      "group": "worst",
+      "group_label": "Worst (Largest)",
+      "description": "",
+      "min": 0.05504,
+      "max": 0.2075,
+      "mean": 0.083946,
+      "median": 0.08004,
+      "std": 0.018045,
+      "mean_malignant": 0.09153,
+      "mean_benign": 0.079442,
+      "step": 0.001,
+      "decimals": 5
+    }
+  ],
+  "samples": [
+    {
+      "key": "malignant",
+      "title": "Malignant Sample",
+      "subtitle": "Held-out test case with strongly elevated radius & concavity",
+      "dataset_row": 108,
+      "patient_id": 86355,
+      "true_label": 0,
+      "true_label_name": "Malignant",
+      "features": [
+        22.27,
+        19.67,
+        152.8,
+        1509.0,
+        0.1326,
+        0.2768,
+        0.4264,
+        0.1823,
+        0.2556,
+        0.07039,
+        1.215,
+        1.545,
+        10.05,
+        170.0,
+        0.006515,
+        0.08668,
+        0.104,
+        0.0248,
+        0.03112,
+        0.005037,
+        28.4,
+        28.01,
+        206.8,
+        2360.0,
+        0.1701,
+        0.6997,
+        0.9608,
+        0.291,
+        0.4055,
+        0.09789
+      ],
+      "csv_row": "22.27,19.67,152.8,1509.0,0.1326,0.2768,0.4264,0.1823,0.2556,0.07039,1.215,1.545,10.05,170.0,0.006515,0.08668,0.104,0.0248,0.03112,0.005037,28.4,28.01,206.8,2360.0,0.1701,0.6997,0.9608,0.291,0.4055,0.09789"
+    },
+    {
+      "key": "benign",
+      "title": "Benign Sample",
+      "subtitle": "Held-out test case with smaller, smooth cell nuclei",
+      "dataset_row": 116,
+      "patient_id": 864726,
+      "true_label": 1,
+      "true_label_name": "Benign",
+      "features": [
+        8.95,
+        15.76,
+        58.74,
+        245.2,
+        0.09462,
+        0.1243,
+        0.09263,
+        0.02308,
+        0.1305,
+        0.07163,
+        0.3132,
+        0.9789,
+        3.28,
+        16.94,
+        0.01835,
+        0.0676,
+        0.09263,
+        0.02308,
+        0.02384,
+        0.005601,
+        9.414,
+        17.07,
+        63.34,
+        270.0,
+        0.1179,
+        0.1879,
+        0.1544,
+        0.03846,
+        0.1652,
+        0.07722
+      ],
+      "csv_row": "8.95,15.76,58.74,245.2,0.09462,0.1243,0.09263,0.02308,0.1305,0.07163,0.3132,0.9789,3.28,16.94,0.01835,0.0676,0.09263,0.02308,0.02384,0.005601,9.414,17.07,63.34,270.0,0.1179,0.1879,0.1544,0.03846,0.1652,0.07722"
+    },
+    {
+      "key": "borderline",
+      "title": "Borderline Sample",
+      "subtitle": "Closest-to-threshold held-out test case for inspection",
+      "dataset_row": 109,
+      "patient_id": 864018,
+      "true_label": 1,
+      "true_label_name": "Benign",
+      "features": [
+        11.34,
+        21.26,
+        72.48,
+        396.5,
+        0.08759,
+        0.06575,
+        0.05133,
+        0.01899,
+        0.1487,
+        0.06529,
+        0.2344,
+        0.9861,
+        1.597,
+        16.41,
+        0.009113,
+        0.01557,
+        0.02443,
+        0.006435,
+        0.01568,
+        0.002477,
+        13.01,
+        29.15,
+        83.99,
+        518.1,
+        0.1699,
+        0.2196,
+        0.312,
+        0.08278,
+        0.2829,
+        0.08832
+      ],
+      "csv_row": "11.34,21.26,72.48,396.5,0.08759,0.06575,0.05133,0.01899,0.1487,0.06529,0.2344,0.9861,1.597,16.41,0.009113,0.01557,0.02443,0.006435,0.01568,0.002477,13.01,29.15,83.99,518.1,0.1699,0.2196,0.312,0.08278,0.2829,0.08832"
+    }
+  ]
+}

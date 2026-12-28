@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Breast Cancer Detector — Local Diagnostic Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Breast Cancer Detector</h1>
+          <p class="subtitle">Wisconsin Diagnostic Dataset &middot; 30-Feature Neural Network</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill"><span class="status-dot"></span>Model Ready</span>
+        <a href="#insights" class="nav-link">Model Insights</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer-bar" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span><strong>Educational Demo Only:</strong> This model predicts on the public Wisconsin FNA cell-nucleus dataset and is <strong>not</strong> a medical diagnostic tool.</span>
+    </div>
+
+    <section class="workspace-grid">
+      <!-- LEFT COLUMN: INPUTS -->
+      <div class="card input-card">
+        <div class="tabs" role="tablist" aria-label="Input mode">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="paste">Paste CSV Values</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="form">30-Feature Form</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="batch">Batch CSV</button>
+        </div>
+
+        <div id="sample-strip" class="sample-strip">
+          <span class="sample-label">Quick load:</span>
+          <div class="sample-buttons" id="sample-buttons"></div>
+          <button type="button" class="btn-ghost btn-sm" id="btn-clear">Clear</button>
+        </div>
+
+        <!-- TAB 1: PASTE CSV VALUES -->
+        <div id="panel-paste" class="tab-panel active">
+          <div class="field-header">
+            <label for="csv-input" class="field-title">30 comma-separated feature values</label>
+            <span id="token-counter" class="counter-pill">0 / 30 values</span>
+          </div>
+          <p class="helper-text">Paste a row directly from <code>breast-cancer.csv</code> (without <code>id</code>/<code>diagnosis</code>) or a Python tuple from your Colab notebook like <code>(17.99, 10.38, ...)</code>.</p>
+          <textarea
+            id="csv-input"
+            class="csv-textarea"
+            rows="6"
+            spellcheck="false"
+            placeholder="17.99, 10.38, 122.8, 1001, 0.1184, 0.2776, ..."
+          ></textarea>
+          <div id="paste-error" class="inline-error hidden" role="alert"></div>
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="btn-predict-paste">
+              <span class="btn-label">Run Prediction</span>
+            </button>
+            <button type="button" class="btn-secondary" id="btn-sync-to-form">Open in Guided Form</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: GUIDED 30-FEATURE FORM -->
+        <div id="panel-form" class="tab-panel hidden">
+          <div class="group-tabs" role="tablist" aria-label="Feature group">
+            <button type="button" class="group-tab active" data-group="mean">Mean (10)</button>
+            <button type="button" class="group-tab" data-group="se">Standard Error (10)</button>
+            <button type="button" class="group-tab" data-group="worst">Worst / Largest (10)</button>
+            <button type="button" class="btn-link" id="btn-fill-medians">Fill medians</button>
+          </div>
+          <form id="feature-form" novalidate>
+            <div id="group-fields" class="feature-grid"></div>
+            <div id="form-error" class="inline-error hidden" role="alert"></div>
+            <div class="action-row">
+              <button type="submit" class="btn-primary" id="btn-predict-form">
+                <span class="btn-label">Run Prediction</span>
+              </button>
+              <button type="button" class="btn-secondary" id="btn-copy-csv">Copy as CSV Row</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 3: BATCH CSV UPLOAD -->
+        <div id="panel-batch" class="tab-panel hidden">
+          <p class="helper-text">Upload a CSV file containing the 30 numeric feature columns—you can even upload <code>breast-cancer.csv</code> directly to evaluate accuracy across all 569 rows.</p>
+          <label for="batch-file" class="dropzone" id="dropzone">
+            <input type="file" id="batch-file" accept=".csv,text/csv" hidden>
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <div class="dropzone-title" id="dropzone-title">Drop a CSV file here, or click to browse</div>
+            <div class="dropzone-sub">Supports files with or without <code>id</code> / <code>diagnosis</code> columns (max 10 MB)</div>
+          </label>
+          <div id="batch-error" class="inline-error hidden" role="alert"></div>
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="btn-run-batch" disabled>Score CSV File</button>
+            <button type="button" class="btn-secondary hidden" id="btn-download-batch">Download Predictions CSV</button>
+          </div>
+          <div id="batch-results" class="batch-results hidden">
+            <div id="batch-summary" class="batch-summary"></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead id="batch-thead"></thead>
+                <tbody id="batch-tbody"></tbody>
+              </table>
+            </div>
+            <p id="batch-truncated-note" class="helper-text hidden"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: PREDICTION RESULT -->
+      <aside class="card result-card" aria-live="polite">
+        <div class="card-head">
+          <h2>Prediction Result</h2>
+          <span id="sample-origin-badge" class="origin-badge hidden"></span>
+        </div>
+
+        <div id="result-empty" class="result-empty">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              <line x1="11" y1="8" x2="11" y2="14"/>
+              <line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+          </div>
+          <h3>Ready to analyze</h3>
+          <p>Choose a held-out sample above, paste 30 comma-separated values, or fill out the guided form to see the prediction and feature signals.</p>
+        </div>
+
+        <div id="result-content" class="hidden">
+          <div id="verdict-box" class="verdict-box">
+            <div class="verdict-top">
+              <div>
+                <div class="verdict-eyebrow" id="verdict-eyebrow">PREDICTED CLASS</div>
+                <div class="verdict-title" id="verdict-title">—</div>
+              </div>
+              <span class="verdict-chip" id="verdict-chip">—</span>
+            </div>
+            <div class="verdict-sub" id="verdict-sub">—</div>
+          </div>
+
+          <div class="prob-section">
+            <h3>Class Probabilities</h3>
+            <div class="prob-row">
+              <div class="prob-meta">
+                <span class="prob-label">Benign <span class="class-code">(1)</span></span>
+                <span class="prob-pct" id="prob-benign-pct">0%</span>
+              </div>
+              <div class="prob-track">
+                <div class="prob-fill fill-benign" id="prob-benign-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="prob-row">
+              <div class="prob-meta">
+                <span class="prob-label">Malignant <span class="class-code">(0)</span></span>
+                <span class="prob-pct" id="prob-malignant-pct">0%</span>
+              </div>
+              <div class="prob-track">
+                <div class="prob-fill fill-malignant" id="prob-malignant-bar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="signals-section">
+            <div class="signals-head">
+              <h3>Top Feature Signals</h3>
+              <span class="signals-legend">
+                <span class="legend-dot dot-benign"></span>Benign
+                <span class="legend-dot dot-malignant"></span>Malignant
+              </span>
+            </div>
+            <p class="helper-text compact">Largest standardized deviations from the midpoint between Benign and Malignant dataset averages.</p>
+            <div id="signals-list" class="signals-list"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- MODEL INSIGHTS -->
+    <section id="insights" class="insights-section">
+      <div class="section-heading">
+        <h2>Model Performance &amp; Architecture</h2>
+        <p id="arch-subtitle">Loading model summary…</p>
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="insights-grid">
+        <div class="card insight-card">
+          <h3>Confusion Matrix <span class="muted">(114 test samples)</span></h3>
+          <div id="confusion-matrix" class="cm-container"></div>
+        </div>
+        <div class="card insight-card">
+          <h3>Training Loss Curve</h3>
+          <div id="loss-chart" class="chart-container"></div>
+        </div>
+      </div>
+
+      <div class="card arch-card" id="arch-details"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Running locally on <code>http://localhost:5000</code> &middot; Built from <code>BreastCancerDLipynb.ipynb</code> and <code>breast-cancer.csv</code>.
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
