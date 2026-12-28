@@ -5,7 +5,6 @@ from __future__ import annotations
 import io
 import json
 import math
-import os
 import re
 from pathlib import Path
 
@@ -27,8 +26,9 @@ if not MODEL_PATH.exists() or not META_PATH.exists():
     )
 
 ARTIFACT = joblib.load(MODEL_PATH)
-SCALER = ARTIFACT["scaler"]
+SCALER = ARTIFACT.get("scaler")
 MODEL = ARTIFACT["model"]
+INCLUDES_SCALER = bool(ARTIFACT.get("includes_scaler", False))
 FEATURE_NAMES: list[str] = ARTIFACT["feature_names"]
 META: dict = json.loads(META_PATH.read_text(encoding="utf-8"))
 FEATURE_META: list[dict] = META["features"]
@@ -118,8 +118,8 @@ def compute_top_signals(values: list[float], limit: int = 8) -> list[dict]:
 
 def predict_single(values: list[float]) -> dict:
     arr = np.asarray(values, dtype=float).reshape(1, -1)
-    arr_std = SCALER.transform(arr)
-    probs = MODEL.predict_proba(arr_std)[0]
+    X_in = arr if INCLUDES_SCALER else SCALER.transform(arr)
+    probs = MODEL.predict_proba(X_in)[0]
     p_mal = float(probs[0])
     p_ben = float(probs[1])
     pred_label = int(np.argmax(probs))
@@ -236,8 +236,8 @@ def predict_batch():
     if not np.isfinite(X_vals).all():
         return jsonify({"error": "CSV contains missing (NaN) or infinite values."}), 400
 
-    X_std = SCALER.transform(X_vals)
-    probs = MODEL.predict_proba(X_std)
+    X_in = X_vals if INCLUDES_SCALER else SCALER.transform(X_vals)
+    probs = MODEL.predict_proba(X_in)
     preds = np.argmax(probs, axis=1)
 
     malignant_count = int((preds == 0).sum())
@@ -292,7 +292,5 @@ def predict_batch():
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    host = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
-    print(f"Starting Breast Cancer Detection App at http://localhost:{port}")
-    app.run(host=host, port=port, debug=False)
+    print("Starting Breast Cancer Detection App at http://localhost:5000")
+    app.run(host="127.0.0.1", port=5000, debug=False)

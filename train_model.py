@@ -1,13 +1,12 @@
-"""Train a 30 -> 20 (ReLU) -> 2 Adam neural network on breast-cancer.csv.
+"""Train a calibrated 30 -> 20 (ReLU) -> 2 Adam neural network on breast-cancer.csv.
 
 Mirrors the architecture and train/test split from BreastCancerDLipynb.ipynb:
   - Target mapping: M (Malignant) -> 0, B (Benign) -> 1
   - Split: 80% train / 20% test, random_state=2
-  - Preprocessing: StandardScaler fitted on X_train
+  - Preprocessing: StandardScaler inside pipeline (fit per fold during calibration)
   - Architecture: Input(30) -> Dense(20, ReLU) -> Output(2) with Adam optimizer
-
-Uses scikit-learn's MLPClassifier so it runs natively on Python 3.13 without
-requiring TensorFlow.
+  - Calibration: Strong L2 regularization (alpha=2.0) + 5-fold Platt (sigmoid)
+    calibration via CalibratedClassifierCV to prevent overconfident 100% outputs.
 """
 
 from __future__ import annotations
@@ -18,8 +17,10 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import (
     accuracy_score,
+    brier_score_loss,
     confusion_matrix,
     f1_score,
     log_loss,
@@ -29,6 +30,7 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import train_test_split
 from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -85,7 +87,6 @@ def format_feature_meta(df: pd.DataFrame, feature_names: list[str], y: pd.Series
         col_std = float(series.std(ddof=0)) or 1.0
         col_median = float(series.median())
 
-        # Choose sensible numeric step size based on feature scale
         span = col_max - col_min
         if span >= 100:
             step = 1.0
@@ -129,7 +130,6 @@ def main() -> None:
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(DATA_PATH)
-    # Clean any accidental unnamed trailing columns
     df = df.loc[:, ~df.columns.str.contains("^Unnamed")]
 
     feature_names = [c for c in df.columns if c not in ("id", "diagnosis")]
@@ -143,30 +143,46 @@ def main() -> None:
         X, y, test_size=0.2, random_state=2
     )
 
-    scaler = StandardScaler()
-    X_train_std = scaler.fit_transform(X_train.values)
-    X_test_std = scaler.transform(X_test.values)
+    # Calibrated pipeline: StandardScaler + L2-regularized MLP + 5-fold Platt scaling
+    base_pipeline = make_pipeline(
+        StandardScaler(),
+        MLPClassifier(
+            hidden_layer_sizes=(20,),
+            activation="relu",
+            solver="adam",
+            alpha=2.0,
+            learning_rate_init=0.005,
+            max_iter=300,
+            random_state=3,
+        ),
+    )
+    model = CalibratedClassifierCV(base_pipeline, method="sigmoid", cv=5)
+    model.fit(X_train.values, y_train.values)
 
-    model = MLPClassifier(
+    # Reference single MLP fit on full training split solely for plotting the loss curve
+    ref_scaler = StandardScaler()
+    X_train_std = ref_scaler.fit_transform(X_train.values)
+    ref_mlp = MLPClassifier(
         hidden_layer_sizes=(20,),
         activation="relu",
         solver="adam",
-        alpha=0.01,
+        alpha=2.0,
         learning_rate_init=0.005,
         max_iter=300,
         random_state=3,
     )
-    model.fit(X_train_std, y_train.values)
+    ref_mlp.fit(X_train_std, y_train.values)
 
-    y_pred = model.predict(X_test_std)
-    y_prob = model.predict_proba(X_test_std)
-    prob_benign = y_prob[:, 1]
+    y_pred = model.predict(X_test.values)
+    y_prob = model.predict_proba(X_test.values)
     prob_malignant = y_prob[:, 0]
+    prob_benign = y_prob[:, 1]
+    max_probs = y_prob.max(axis=1)
 
-    train_acc = float(accuracy_score(y_train.values, model.predict(X_train_std)))
+    train_acc = float(accuracy_score(y_train.values, model.predict(X_train.values)))
     test_acc = float(accuracy_score(y_test.values, y_pred))
     test_loss = float(log_loss(y_test.values, y_prob))
-    # Report Malignant-class (0) recall/precision as clinically important positive detection
+    brier = float(brier_score_loss(y_test.values, prob_benign))
     prec_malignant = float(precision_score(y_test.values, y_pred, pos_label=0))
     rec_malignant = float(recall_score(y_test.values, y_pred, pos_label=0))
     f1_malignant = float(f1_score(y_test.values, y_pred, pos_label=0))
@@ -179,7 +195,6 @@ def main() -> None:
     mal_positions = [i for i, lbl in enumerate(y_test.values) if lbl == 0]
     ben_positions = [i for i, lbl in enumerate(y_test.values) if lbl == 1]
 
-    # Pick confident malignant, confident benign, and most borderline test case
     mal_best = max(mal_positions, key=lambda i: prob_malignant[i])
     ben_best = max(ben_positions, key=lambda i: prob_benign[i])
     borderline = min(range(len(y_test)), key=lambda i: abs(prob_benign[i] - 0.5))
@@ -221,18 +236,16 @@ def main() -> None:
         ),
     ]
 
-    # Downsample loss curve if long (keep start, evenly spaced points, and end)
-    raw_loss = [round(float(v), 5) for v in model.loss_curve_]
     loss_curve = [
-        {"epoch": idx + 1, "loss": val}
-        for idx, val in enumerate(raw_loss)
+        {"epoch": idx + 1, "loss": round(float(val), 5)}
+        for idx, val in enumerate(ref_mlp.loss_curve_)
     ]
 
     features_meta = format_feature_meta(df, feature_names, y)
 
     artifact = {
-        "scaler": scaler,
         "model": model,
+        "includes_scaler": True,
         "feature_names": feature_names,
         "label_map": {0: "Malignant", 1: "Benign"},
     }
@@ -252,23 +265,26 @@ def main() -> None:
             },
         },
         "architecture": {
-            "layers": "Input(30) → Dense(20, ReLU) → Output(2, Softmax)",
-            "optimizer": "Adam",
-            "scaler": "StandardScaler (fit on training split)",
+            "layers": "Input(30) → Dense(20, ReLU) → Output(2, Calibrated)",
+            "optimizer": "Adam (L2 alpha=2.0) + 5-fold Platt sigmoid calibration",
+            "scaler": "StandardScaler (fit inside each CV fold)",
             "split": "80% train / 20% test (random_state=2)",
-            "epochs_run": int(model.n_iter_),
-            "runtime": "scikit-learn MLPClassifier (mirrors Colab Keras architecture)",
+            "epochs_run": int(ref_mlp.n_iter_),
+            "runtime": "scikit-learn MLPClassifier + CalibratedClassifierCV",
             "colab_keras_test_accuracy": 0.9561,
         },
         "metrics": {
             "train_accuracy": round(train_acc, 4),
             "test_accuracy": round(test_acc, 4),
             "test_loss": round(test_loss, 4),
+            "brier_score": round(brier, 4),
             "precision_malignant": round(prec_malignant, 4),
             "recall_malignant": round(rec_malignant, 4),
             "f1_malignant": round(f1_malignant, 4),
             "f1_macro": round(f1_macro, 4),
             "roc_auc": round(roc_auc, 4),
+            "median_confidence": round(float(np.median(max_probs)), 4),
+            "max_confidence": round(float(max_probs.max()), 4),
             "confusion_matrix": cm,
         },
         "loss_curve": loss_curve,
@@ -277,15 +293,18 @@ def main() -> None:
     }
     META_PATH.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 
-    print(f"Saved model to {MODEL_PATH}")
+    print(f"Saved calibrated model to {MODEL_PATH}")
     print(f"Saved metadata to {META_PATH}")
     print(f"Dataset shape: {df.shape} | Train: {len(X_train)} | Test: {len(X_test)}")
-    print(f"Epochs run: {model.n_iter_}")
+    print(f"Reference epochs: {ref_mlp.n_iter_}")
     print(f"Train accuracy: {train_acc:.4f}")
     print(f"Test accuracy:  {test_acc:.4f}")
     print(f"Test log loss:  {test_loss:.4f}")
+    print(f"Brier score:    {brier:.4f}")
     print(f"ROC-AUC:        {roc_auc:.4f}")
     print(f"Malignant P/R/F1: {prec_malignant:.4f} / {rec_malignant:.4f} / {f1_malignant:.4f}")
+    print(f"Test confidence median/max: {np.median(max_probs):.4f} / {max_probs.max():.4f}")
+    print(f"Test >99.9% count: {(max_probs > 0.999).sum()}/{len(y_test)}")
     print(f"Confusion matrix [rows=true M/B, cols=pred M/B]: {cm}")
 
 

@@ -304,7 +304,7 @@
       { label: "Test Accuracy", value: pct(m.test_accuracy), note: `Colab Keras: ${pct(a.colab_keras_test_accuracy)}` },
       { label: "ROC-AUC", value: m.roc_auc.toFixed(4), note: "Held-out test split" },
       { label: "Malignant Recall", value: pct(m.recall_malignant), note: `Precision: ${pct(m.precision_malignant)}` },
-      { label: "Test Log Loss", value: m.test_loss.toFixed(4), note: `Macro F1: ${m.f1_macro.toFixed(3)}` },
+      { label: "Test Log Loss", value: m.test_loss.toFixed(4), note: m.brier_score !== undefined ? `Brier: ${m.brier_score.toFixed(4)}` : `Macro F1: ${m.f1_macro.toFixed(3)}` },
       { label: "Train / Test", value: `${d.train_rows} / ${d.test_rows}`, note: `${d.num_features} scaled features` },
     ];
     els.kpiGrid.innerHTML = kpis
